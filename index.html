@@ -1,0 +1,113 @@
+<!DOCTYPE html><html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trading Dashboard</title>
+<style>
+    body { font-family: Arial, sans-serif; margin: 0; background: #f4f4f8; }
+    .container { display: flex; height: 100vh; }
+    .sidebar { width: 220px; background: #2c2f4a; color: white; padding: 20px; box-sizing: border-box; }
+    .sidebar h2 { margin-top: 0; font-size: 18px; }
+    .sidebar ul { list-style: none; padding: 0; }
+    .sidebar li { padding: 10px 5px; cursor: pointer; border-radius: 5px; margin-bottom: 5px; }
+    .sidebar li:hover, .sidebar li.active { background: #414570; }.middle { width: 180px; background: #e8e8f0; padding: 10px; overflow-y: auto; }
+.middle div { padding: 10px; margin-bottom: 5px; border-radius: 5px; cursor: pointer; }
+.middle div:hover, .middle div.active { background: #d0d0e0; }
+
+.details { flex: 1; background: white; padding: 20px; overflow-y: auto; }
+.details h3 { margin-top: 0; }
+.trade-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+.trade-table th, .trade-table td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+.profit { color: green; }
+.loss { color: red; }
+
+</style>
+</head>
+<body>
+<div class="container"><div class="sidebar">
+    <h2>القائمة</h2>
+    <ul id="folders">
+        <li class="active" onclick="selectFolder(this)">Trade Notes</li>
+        <li onclick="selectFolder(this)">Daily Journal</li>
+        <li onclick="selectFolder(this)">Templates</li>
+        <li onclick="selectFolder(this)">Quarterly Goals</li>
+    </ul>
+</div><div class="middle" id="dates">
+    <!-- تواريخ الصفقات -->
+</div><div class="details" id="details">
+    <h3>تفاصيل الصفقة</h3>
+    <p>اختر صفقة من القائمة الوسطى أو Template لعرض التفاصيل هنا.</p>
+</div></div><script>
+const trades = [
+    {date: '2025-12-20', symbol: 'ES', netPL: 150, volume: 5, commission: 2, details: 'شراء ES على المدى القصير'},
+    {date: '2025-12-21', symbol: 'MES', netPL: -50, volume: 3, commission: 1, details: 'بيع MES اليوم'},
+    {date: '2025-12-22', symbol: 'CL', netPL: 300, volume: 2, commission: 1, details: 'شراء CL للفترة المتوسطة'},
+];
+
+const templates = [
+    {name: 'Short Buy', details: 'نموذج صفقة شراء قصيرة الأجل'},
+    {name: 'Short Sell', details: 'نموذج صفقة بيع قصيرة الأجل'},
+    {name: 'Trade Follow-up', details: 'نموذج متابعة الصفقة بعد التنفيذ'},
+    {name: 'Daily Analysis', details: 'نموذج التحليل اليومي للصفقات'},
+];
+
+const datesContainer = document.getElementById('dates');
+const detailsContainer = document.getElementById('details');
+let currentFolder = 'Trade Notes';
+
+function renderDates() {
+    datesContainer.innerHTML = '';
+    if(currentFolder === 'Templates') {
+        templates.forEach((temp, index) => {
+            const div = document.createElement('div');
+            div.textContent = temp.name;
+            div.onclick = () => showTemplate(index, div);
+            datesContainer.appendChild(div);
+        });
+    } else {
+        trades.forEach((trade, index) => {
+            const div = document.createElement('div');
+            div.textContent = `${trade.date} - ${trade.symbol}`;
+            div.onclick = () => showDetails(index, div);
+            datesContainer.appendChild(div);
+        });
+    }
+}
+
+function showDetails(index, div) {
+    document.querySelectorAll('.middle div').forEach(d => d.classList.remove('active'));
+    div.classList.add('active');
+    const trade = trades[index];
+    detailsContainer.innerHTML = `
+        <h3>${trade.symbol} - ${trade.date}</h3>
+        <p><strong>الربح/الخسارة الصافي:</strong> <span class='${trade.netPL>=0?'profit':'loss'}'>${trade.netPL}$</span></p>
+        <p><strong>الحجم:</strong> ${trade.volume}</p>
+        <p><strong>العمولة:</strong> ${trade.commission}$</p>
+        <p><strong>التفاصيل:</strong> ${trade.details}</p>
+        <table class='trade-table'>
+            <tr><th>رمز</th><th>خطة</th></tr>
+            <tr><td>${trade.symbol}</td><td>${trade.details}</td></tr>
+        </table>
+    `;
+}
+
+function showTemplate(index, div) {
+    document.querySelectorAll('.middle div').forEach(d => d.classList.remove('active'));
+    div.classList.add('active');
+    const temp = templates[index];
+    detailsContainer.innerHTML = `
+        <h3>Template: ${temp.name}</h3>
+        <p>${temp.details}</p>
+    `;
+}
+
+function selectFolder(li) {
+    document.querySelectorAll('#folders li').forEach(item => item.classList.remove('active'));
+    li.classList.add('active');
+    currentFolder = li.textContent;
+    renderDates();
+}
+
+renderDates();
+</script></body>
+</html>
